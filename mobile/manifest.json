@@ -1,0 +1,11 @@
+{
+  "name": "نظام التقارير المرورية",
+  "short_name": "التقارير",
+  "start_url": "/mobile/",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f172a",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": []
+}

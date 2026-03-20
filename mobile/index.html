@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>نظام التقارير المرورية</title>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>نظام التقارير المرورية</h1>
+        <p class="muted">واجهة هاتفية عربية احترافية للإدخال والطباعة والمتابعة</p>
+      </div>
+      <div class="badge" id="serverStatus">جاري التحقق...</div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="dashboard">الرئيسية</button>
+      <button class="tab" data-tab="entry">التقرير الجاري</button>
+      <button class="tab" data-tab="archive">الأرشيف</button>
+      <button class="tab" data-tab="stats">الإحصائيات</button>
+      <button class="tab" data-tab="settings">الإعدادات</button>
+    </nav>
+
+    <main class="content">
+      <section class="panel active" id="dashboard">
+        <div class="grid cols-2">
+          <article class="card">
+            <h2>ملخص سريع</h2>
+            <div class="stats-list" id="summaryCards"></div>
+          </article>
+          <article class="card">
+            <h2>بحث عن مركبة</h2>
+            <div class="form-row">
+              <input id="vehicleSearchInput" placeholder="أدخل رقم المركبة" />
+              <button id="vehicleSearchBtn">بحث</button>
+            </div>
+            <div id="vehicleHistoryResult" class="stack"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" id="entry">
+        <div class="grid">
+          <article class="card">
+            <div id="resumeBanner" class="resume-banner hidden"></div>
+            <h2>إعدادات التقرير</h2>
+            <div class="grid cols-2">
+              <label>المدينة
+                <input id="cityLabel" placeholder="مكناس في:" />
+              </label>
+              <label>تاريخ الوثيقة
+                <input id="documentDate" type="date" />
+              </label>
+              <label>حصة العمل
+                <input id="workShift" placeholder="09*14" />
+              </label>
+              <label>السطر 1
+                <input id="security1" placeholder="ولاية أمن مكناس" />
+              </label>
+              <label>السطر 2
+                <input id="security2" placeholder="المنطقة الأمنية الأولى" />
+              </label>
+              <label>السطر 3
+                <input id="security3" placeholder="الهيئة الحضرية" />
+              </label>
+              <label>توجيه إلى
+                <input id="directedTo" />
+              </label>
+              <label class="full">مقدمة الطاقم العامل
+                <input id="crewLabelPrefix" />
+              </label>
+              <div class="full crew-builder">
+                <label>الطاقم العامل</label>
+                <div class="grid cols-3 crew-grid">
+                  <label>الرتبة
+                    <select id="crewRank">
+                      <option value="م.ش">م.ش</option>
+                      <option value="ض.أ">ض.أ</option>
+                      <option value="ح.أ">ح.أ</option>
+                      <option value="م.ق.إ">م.ق.إ</option>
+                      <option value="م.أ">م.أ</option>
+                      <option value="ض.ش">ض.ش</option>
+                      <option value="ع.م">ع.م</option>
+                      <option value="ع.ش">ع.ش</option>
+                    </select>
+                  </label>
+                  <label>الاسم الكامل
+                    <input id="crewName" placeholder="أدخل الاسم الكامل" />
+                  </label>
+                  <label>الرقم المهني
+                    <input id="crewNumber" placeholder="أدخل الرقم المهني" inputmode="numeric" />
+                  </label>
+                </div>
+                <div class="actions">
+                  <button type="button" id="addCrewBtn">إضافة إلى الطاقم</button>
+                  <button type="button" id="clearCrewBtn" class="secondary">تفريغ الطاقم</button>
+                </div>
+                <div id="crewList" class="stack"></div>
+                <textarea id="crewTeam" rows="3" hidden></textarea>
+              </div>
+              <label class="full">الموضوع
+                <input id="subjectLine" />
+              </label>
+            </div>
+            <div class="actions">
+              <button id="saveSettingsBtn">حفظ الإعدادات</button>
+              <button id="refreshOpenBtn" class="secondary">تحديث التدخلات المفتوحة</button>
+              <button id="closeReportBtn" class="accent">إغلاق التقرير الحالي</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <h2>إضافة تدخل</h2>
+            <div class="grid cols-2">
+              <label>نوع الوصل<input id="receiptType" list="receiptTypesList" /></label>
+              <label>رقم الوصل<input id="receiptNumber" /></label>
+              <label>صنف المركبة<input id="vehicleCategory" list="vehicleCategoriesList" /></label>
+              <label>اسم المركبة<input id="vehicleName" list="vehicleNamesList" /></label>
+              <label>رقم المركبة<input id="vehicleNumber" placeholder="مثال: 123456 أ 7" /></label>
+              <label>المخالفة<input id="violation" list="violationsList" /></label>
+              <label>المكان<input id="place" list="placesList" /></label>
+              <label>المعاين<input id="inspector" list="inspectorsList" placeholder="يمكن اختيار أكثر من معاين أو كتابة الأسماء يدويًا" /></label>
+              <div class="full">
+                <label>اختيار المعاينين من الطاقم</label>
+                <div id="crewInspectorChoices" class="chip-group"></div>
+              </div>
+              <label>الساعة<input id="entryTime" type="time" /></label>
+              <label>التاريخ<input id="entryDate" type="date" /></label>
+            </div>
+            <div class="actions">
+              <button id="saveRecordBtn">حفظ التدخل</button>
+              <button id="cancelEditBtn" class="secondary hidden">إلغاء التعديل</button>
+            </div>
+            <datalist id="receiptTypesList"></datalist>
+            <datalist id="vehicleCategoriesList"></datalist>
+            <datalist id="vehicleNamesList"></datalist>
+            <datalist id="violationsList"></datalist>
+            <datalist id="placesList"></datalist>
+            <datalist id="inspectorsList"></datalist>
+          </article>
+
+          <article class="card">
+            <h2>التدخلات المفتوحة</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>رقم</th>
+                    <th>رقم المركبة</th>
+                    <th>المخالفة</th>
+                    <th>المكان</th>
+                    <th>المعاين</th>
+                    <th>الوقت</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="openRecordsBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" id="archive">
+        <article class="card">
+          <h2>أرشيف التقارير</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>رقم التقرير</th>
+                  <th>تاريخ التقرير</th>
+                  <th>حصة العمل</th>
+                  <th>الحالة</th>
+                  <th>عدد السطور</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="reportsBody"></tbody>
+            </table>
+          </div>
+          <div id="archiveDetails" class="stack"></div>
+        </article>
+      </section>
+
+      <section class="panel" id="stats">
+        <div class="grid cols-2">
+          <article class="card">
+            <h2>تصفية الإحصائيات</h2>
+            <div class="grid cols-2">
+              <label>من تاريخ<input id="dateFrom" type="date" /></label>
+              <label>إلى تاريخ<input id="dateTo" type="date" /></label>
+              <label>الشهر<input id="monthFilter" type="month" /></label>
+            </div>
+            <div class="actions">
+              <button id="loadStatsBtn">عرض الإحصائيات</button>
+            </div>
+            <div id="statsSummary" class="stats-list"></div>
+          </article>
+          <article class="card">
+            <h2>المخالفات حسب النوع</h2>
+            <div id="violationsStats" class="stack"></div>
+          </article>
+          <article class="card">
+            <h2>المركبات حسب الصنف</h2>
+            <div id="vehicleCategoriesStats" class="stack"></div>
+          </article>
+          <article class="card">
+            <h2>المركبات المتكررة</h2>
+            <div id="repeatVehiclesStats" class="stack"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" id="settings">
+        <article class="card prose">
+          <h2>تشغيل الواجهة على الهاتف</h2>
+          <p>بعد تشغيل الخادم، افتح الهاتف على نفس الشبكة ثم اكتب عنوان الحاسوب متبوعاً بالمنفذ 8000.</p>
+          <p>مثال: <code>http://192.168.1.10:8000/mobile/</code></p>
+          <p>وعند رفع المشروع إلى الإنترنت العام، افتح نفس الرابط العمومي وسيعمل مباشرة من المتصفح.</p>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
